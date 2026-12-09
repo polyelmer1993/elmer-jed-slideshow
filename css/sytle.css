@@ -1,10 +1,6 @@
-button#nl-badge, .nl-badge  {
-    display: none !important;
-    opacity: 0;
-  }
-
-  button#nl-badge, .nl-wrap {
-    display: none!important;}
+#nl-badge-frame {
+  display: none !important;
+}
 
   body {
     /* background-color: red!important; */
