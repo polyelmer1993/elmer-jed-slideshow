@@ -1,8 +1,8 @@
-button#nl-badge {
+button#nl-badge, .nl-badge  {
     display: none !important;
     background:red!important;
   }
 
   body {
-    background-color: red!important;
+    /* background-color: red!important; */
   }
