@@ -1,413 +1,527 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Elmer &amp; Jeraldine — December 17, 2026</title>
 
-<style>
-  /* ============================================================
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Elmer &amp; Jeraldine — December 17, 2026</title>
+
+  <style>
+    /* ============================================================
      EDIT THESE VALUES (colors, sizes) — everything else follows
      ============================================================ */
-  :root {
-    --bg:          #ffffff;
-    --rose:        #b36b77;   /* names color (main)      */
-    --rose-light:  #d49aa3;   /* names color (gradient)  */
-    --rose-dark:   #9a5360;   /* names color (gradient)  */
-    --date-color:  #7a5a60;   /* date color              */
-    --decor:       #efe0e3;   /* faint hearts/leaves     */
-    --gap:         4px;       /* space between photos    */
-    --tile-ratio:  1.03;      /* photo width / height    */
-    --row-top:     43fr;      /* top photo strip height  */
-    --row-mid:     14fr;      /* center band height      */
-    --row-bottom:  43fr;      /* bottom photo strip      */
-  }
+    :root {
+      --bg: #ffffff;
+      --rose: #b36b77;
+      /* names color (main)      */
+      --rose-light: #d49aa3;
+      /* names color (gradient)  */
+      --rose-dark: #9a5360;
+      /* names color (gradient)  */
+      --date-color: #7a5a60;
+      /* date color              */
+      --decor: #efe0e3;
+      /* faint hearts/leaves     */
+      --gap: 4px;
+      /* space between photos    */
+      --tile-ratio: 1.03;
+      /* photo width / height    */
+      --row-top: 43fr;
+      /* top photo strip height  */
+      --row-mid: 14fr;
+      /* center band height      */
+      --row-bottom: 43fr;
+      /* bottom photo strip      */
+    }
 
-  /* Adelia — put the font file from dafont in the "fonts" folder
+    /* Adelia — put the font file from dafont in the "fonts" folder
      (any of these names works: Adelia.otf, Adelia.ttf, adelia.otf, adelia.ttf) */
-  @font-face {
-    font-family: "Adelia";
-    src: local("Adelia"),
-         url("fonts/Adelia.otf") format("opentype"),
-         url("fonts/Adelia.ttf") format("truetype"),
-         url("fonts/adelia.otf") format("opentype"),
-         url("fonts/adelia.ttf") format("truetype");
-    font-display: block;
-  }
-  /* emergency fallback only, used if the Adelia file is missing */
-  @font-face {
-    font-family: "AlluraFallback";
-    src: url("fonts/Allura-Regular.ttf") format("truetype");
-  }
+    @font-face {
+      font-family: "Adelia";
+      src: local("Adelia"),
+        url("fonts/Adelia.otf") format("opentype"),
+        url("fonts/Adelia.ttf") format("truetype"),
+        url("fonts/adelia.otf") format("opentype"),
+        url("fonts/adelia.ttf") format("truetype");
+      font-display: block;
+    }
 
-  @font-face {
-    font-family: "Adelia";
-    src: url("fonts/adelia.ttf") format("truetype");
-  }
+    /* emergency fallback only, used if the Adelia file is missing */
+    @font-face {
+      font-family: "AlluraFallback";
+      src: url("fonts/Allura-Regular.ttf") format("truetype");
+    }
 
-  * { box-sizing: border-box; }
+    @font-face {
+      font-family: "Adelia";
+      src: url("fonts/adelia.ttf") format("truetype");
+    }
 
-  html, body {
-    margin: 0;
-    height: 100%;
-    background: var(--bg);
-    overflow: hidden;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  body.idle { cursor: none; }
+    * {
+      box-sizing: border-box;
+    }
 
-  /* ---------- Layout: 3 rows (photos / center / photos) ---------- */
-  .stage {
-    display: grid;
-    grid-template-rows: var(--row-top) var(--row-mid) var(--row-bottom);
-    width: 100vw;
-    height: 100vh;
-    height: 100dvh;
-  }
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg);
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
 
-  /* ---------- Photo strips ---------- */
-  .strip { position: relative; overflow: hidden; min-height: 0; }
-  .track {
-    display: flex;
-    width: max-content;
-    height: 100%;
-    will-change: transform;
-  }
-  .tile {
-    flex: none;
-    height: 100%;
-    aspect-ratio: var(--tile-ratio) / 1;
-    margin-right: var(--gap);
-    overflow: hidden;
-    background: #eee;
-  }
-  .tile img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    -webkit-user-drag: none;
-    pointer-events: none;
-  }
-  /* shown only when an image file is missing */
-  .tile.missing {
-    display: flex; align-items: center; justify-content: center;
-    font: 600 4vh/1 Georgia, serif; color: rgba(255,255,255,.85);
-  }
+    body.idle {
+      cursor: none;
+    }
 
-  /* ---------- Center band ---------- */
-  .center {
-    position: relative;
-    background: var(--bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    z-index: 2;
-  }
-  .decor {
-    position: absolute;
-    height: 208%;           /* whole flower visible inside the band, like the sample */
-    width: auto;
-    pointer-events: none;
-    mix-blend-mode: multiply;
-  }
-  .decor.left  { left: 4vw;  top: -4%; transform: rotate(-4deg); }
-  .decor.right { right: 4vw; top: -42%; transform: rotate(30deg); }
+    /* ---------- Layout: 3 rows (photos / center / photos) ---------- */
+    .stage {
+      display: grid;
+      grid-template-rows: var(--row-top) var(--row-mid) var(--row-bottom);
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+    }
 
-  .textwrap {
-    position: relative;
-    display: flex; flex-direction: column; align-items: center;
-    transition: opacity .8s ease;
-  }
-  .textwrap.out { opacity: 0; }
+    /* ---------- Photo strips ---------- */
+    .strip {
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
 
-  /* ----- Names: "Elmer ♥ Jeraldine" written left → right ----- */
-  .names {
-    font-family: "Adelia", "AlluraFallback", "Brush Script MT", cursive;
-    font-size: min(5.1vh, 7.6vw);
-    line-height: 1.5;
-    white-space: nowrap;
-    padding: .45em .3em;      /* room for tall swashes */
-    margin: -.45em 0;
+    .track {
+      display: flex;
+      width: max-content;
+      height: 100%;
+      will-change: transform;
+    }
 
-    /* soft-edged wipe = handwriting reveal */
-    -webkit-mask-image: linear-gradient(90deg, #000 0 40%, transparent 44% 100%);
-            mask-image: linear-gradient(90deg, #000 0 40%, transparent 44% 100%);
-    -webkit-mask-size: 300% 100%;
-            mask-size: 300% 100%;
-    -webkit-mask-repeat: no-repeat;
-            mask-repeat: no-repeat;
-    -webkit-mask-position: 100% 0;
-            mask-position: 100% 0;
-  }
-  .names.write { animation: write var(--write-ms, 4500ms) cubic-bezier(.45,.1,.5,1) forwards; }
-  @keyframes write {
-    from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
-    to   { -webkit-mask-position:   0% 0; mask-position:   0% 0; }
-  }
+    .tile {
+      flex: none;
+      height: 100%;
+      aspect-ratio: var(--tile-ratio) / 1;
+      margin-right: var(--gap);
+      overflow: hidden;
+      background: #eee;
+    }
 
-  /* gradient text + shine layer (shared by names and date) */
-  .shiny {
-    display: inline-flex; align-items: baseline; gap: .22em;
-    padding: .45em .15em; margin: -.45em -.15em;   /* keep glyph overshoot inside the gradient box */
-    color: transparent;
-    -webkit-background-clip: text; background-clip: text;
-    background-image:
-      linear-gradient(105deg, transparent 42%, rgba(255,255,255,.95) 50%, transparent 58%),
-      linear-gradient(90deg, var(--c1), var(--c2), var(--c1));
-    background-repeat: no-repeat;
-    background-size: 250% 100%, 100% 100%;
-    background-position: 100% 0, 0 0;
-  }
-  .names .shiny { --c1: var(--rose-dark); --c2: var(--rose-light); }
-  .date  .shiny { --c1: var(--date-color); --c2: var(--date-color); }
+    .tile img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      -webkit-user-drag: none;
+      pointer-events: none;
+    }
 
-  .center.shine .shiny { animation: shine var(--shine-ms, 1800ms) ease-in-out 1; }
-  @keyframes shine {
-    from { background-position: 100% 0, 0 0; }
-    to   { background-position:   0% 0, 0 0; }
-  }
+    /* shown only when an image file is missing */
+    .tile.missing {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 600 4vh/1 Georgia, serif;
+      color: rgba(255, 255, 255, .85);
+    }
 
-  .heart {
-    font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif;
-    font-size: .42em;
-    transform: translateY(-.35em);
-  }
+    /* ---------- Center band ---------- */
+    .center {
+      position: relative;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 2;
+    }
 
-  /* ----- Date: fades in after names are written ----- */
-  .date {
-    margin-top: .35vh;
-    font-family: "Cormorant Garamond", "Times New Roman", Georgia, serif;
-    font-size: min(1.55vh, 2.4vw);
-    font-weight: 600;
-    letter-spacing: .24em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity 1.2s ease;
-    position: absolute;
-    bottom: -11px;
-    right: -67px;
-  }
-  .date.show { opacity: 1; }
+    .decor {
+      position: absolute;
+      height: 208%;
+      /* whole flower visible inside the band, like the sample */
+      width: auto;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+
+    .decor.left {
+      left: 4vw;
+      top: -4%;
+      transform: rotate(-4deg);
+    }
+
+    .decor.right {
+      right: 4vw;
+      top: -42%;
+      transform: rotate(30deg);
+    }
+
+    .textwrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity .8s ease;
+    }
+
+    .textwrap.out {
+      opacity: 0;
+    }
+
+    /* ----- Names: "Elmer ♥ Jeraldine" written left → right ----- */
+    .names {
+      font-family: "Adelia", "AlluraFallback", "Brush Script MT", cursive;
+      font-size: min(5.1vh, 7.6vw);
+      line-height: 1.5;
+      white-space: nowrap;
+      padding: .45em .3em;
+      /* room for tall swashes */
+      margin: -.45em 0;
+
+      /* soft-edged wipe = handwriting reveal */
+      -webkit-mask-image: linear-gradient(90deg, #000 0 40%, transparent 44% 100%);
+      mask-image: linear-gradient(90deg, #000 0 40%, transparent 44% 100%);
+      -webkit-mask-size: 300% 100%;
+      mask-size: 300% 100%;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: 100% 0;
+      mask-position: 100% 0;
+    }
+
+    .names.write {
+      animation: write var(--write-ms, 4500ms) cubic-bezier(.45, .1, .5, 1) forwards;
+    }
+
+    @keyframes write {
+      from {
+        -webkit-mask-position: 100% 0;
+        mask-position: 100% 0;
+      }
+
+      to {
+        -webkit-mask-position: 0% 0;
+        mask-position: 0% 0;
+      }
+    }
+
+    /* gradient text + shine layer (shared by names and date) */
+    .shiny {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .22em;
+      padding: .45em .15em;
+      margin: -.45em -.15em;
+      /* keep glyph overshoot inside the gradient box */
+      color: transparent;
+      -webkit-background-clip: text;
+      background-clip: text;
+      background-image:
+        linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .95) 50%, transparent 58%),
+        linear-gradient(90deg, var(--c1), var(--c2), var(--c1));
+      background-repeat: no-repeat;
+      background-size: 250% 100%, 100% 100%;
+      background-position: 100% 0, 0 0;
+    }
+
+    .names .shiny {
+      --c1: var(--rose-dark);
+      --c2: var(--rose-light);
+    }
+
+    .date .shiny {
+      --c1: var(--date-color);
+      --c2: var(--date-color);
+    }
+
+    .center.shine .shiny {
+      animation: shine var(--shine-ms, 1800ms) ease-in-out 1;
+    }
+
+    @keyframes shine {
+      from {
+        background-position: 100% 0, 0 0;
+      }
+
+      to {
+        background-position: 0% 0, 0 0;
+      }
+    }
+
+    .heart {
+      font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif;
+      font-size: .42em;
+      transform: translateY(-.35em);
+    }
+
+    /* ----- Date: fades in after names are written ----- */
+    .date {
+      margin-top: .35vh;
+      font-family: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+      font-size: min(1.55vh, 2.4vw);
+      font-weight: 600;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      position: absolute;
+      bottom: -11px;
+      right: -67px;
+    }
+
+    .date.show {
+      opacity: 1;
+    }
 
 
-  /* ---------- Floating fullscreen button (upper left) ---------- */
-  .fs-btn {
-    position: fixed; top: 16px; left: 16px; z-index: 20;
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 11px 20px;
-    border: 0; border-radius: 999px;
-    background: rgba(154, 83, 96, .92);
-    color: #fff;
-    font: 600 15px/1 "Segoe UI", Arial, sans-serif;
-    letter-spacing: .04em;
-    box-shadow: 0 4px 16px rgba(0,0,0,.28);
-    cursor: pointer;
-    transition: opacity .5s ease, transform .2s ease, background .2s ease;
-  }
-  .fs-btn:hover { background: rgba(122, 60, 74, .98); transform: scale(1.04); }
-  .fs-btn svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  body.idle .fs-btn { opacity: 0; pointer-events: none; }
+    /* ---------- Floating fullscreen button (upper left) ---------- */
+    .fs-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(154, 83, 96, .92);
+      color: #fff;
+      font: 600 15px/1 "Segoe UI", Arial, sans-serif;
+      letter-spacing: .04em;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .28);
+      cursor: pointer;
+      transition: opacity .5s ease, transform .2s ease, background .2s ease;
+    }
 
-  @media (prefers-reduced-motion: reduce) {
-    /* wedding display: keep animations on purpose */
-  }
-  button#nl-badge {
-    display: none!important;
-  }
-</style>
+    .fs-btn:hover {
+      background: rgba(122, 60, 74, .98);
+      transform: scale(1.04);
+    }
+
+    .fs-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    body.idle .fs-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      /* wedding display: keep animations on purpose */
+    }
+
+    button#nl-badge {
+      display: none !important;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="stage" id="stage">
-  <!-- TOP strip: scrolls LEFT -->
-  <div class="strip"><div class="track" id="trackTop"></div></div>
+  <div class="stage" id="stage">
+    <!-- TOP strip: scrolls LEFT -->
+    <div class="strip">
+      <div class="track" id="trackTop"></div>
+    </div>
 
-  <!-- CENTER band -->
-  <div class="center" id="center">
-    <!-- faint decorations (left heart, right leaves) -->
-    <img class="decor left"  src="images/flower.png" alt="">
-    <img class="decor right" src="images/flower.png" alt="">
+    <!-- CENTER band -->
+    <div class="center" id="center">
+      <!-- faint decorations (left heart, right leaves) -->
+      <img class="decor left" src="images/flower.png" alt="">
+      <img class="decor right" src="images/flower.png" alt="">
 
-    <div class="textwrap" id="textwrap">
-      <div class="names" id="names">
-        <span class="shiny"><span id="nameA">Elmer</span><span class="heart">&#9829;&#xFE0E;</span><span id="nameB">Jeraldine</span></span>
+      <div class="textwrap" id="textwrap">
+        <div class="names" id="names">
+          <span class="shiny"><span id="nameA">Elmer</span><span class="heart">&#9829;&#xFE0E;</span><span
+              id="nameB">Jeraldine</span></span>
+        </div>
+        <div class="date" id="date"><span class="shiny" id="dateText">Thursday, December 17, 2026</span></div>
       </div>
-      <div class="date" id="date"><span class="shiny" id="dateText">Thursday, December 17, 2026</span></div>
+    </div>
+
+    <!-- BOTTOM strip: scrolls RIGHT -->
+    <div class="strip">
+      <div class="track" id="trackBottom"></div>
     </div>
   </div>
 
-  <!-- BOTTOM strip: scrolls RIGHT -->
-  <div class="strip"><div class="track" id="trackBottom"></div></div>
-</div>
 
 
+  <button class="fs-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </svg>
+    <span id="fsLabel">Fullscreen</span>
+  </button>
 
-<button class="fs-btn" id="fsBtn" type="button" aria-label="Toggle fullscreen">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
-  <span id="fsLabel">Fullscreen</span>
-</button>
+  <script>
+    /* ==================================================================
+       SETTINGS — change these, nothing else needs touching
+       ================================================================== */
+    const CONFIG = {
+      // ---- Text ----
+      nameA: "Elmer",
+      nameB: "Jeraldine",
+      date: "Thursday, December 17, 2026",
 
-<script>
-/* ==================================================================
-   SETTINGS — change these, nothing else needs touching
-   ================================================================== */
-const CONFIG = {
-  // ---- Text ----
-  nameA: "Elmer",
-  nameB: "Jeraldine",
-  date:  "Thursday, December 17, 2026",
+      // ---- Photos (43 on top, 43 on bottom) ----
+      // Put your files in these folders, named 1.jpg, 2.jpg ... 43.jpg
+      topFolder: "images/top/",
+      bottomFolder: "images/bottom/",
+      extension: ".jpg",        // use ".png" or ".webp" if you prefer
+      topCount: 43,
+      bottomCount: 43,
+      // Want custom file names instead? Fill these arrays and they win:
+      // topFiles:    ["images/top/a.jpg", "images/top/b.jpg", ...],
+      // bottomFiles: ["images/bottom/a.jpg", ...],
 
-  // ---- Photos (43 on top, 43 on bottom) ----
-  // Put your files in these folders, named 1.jpg, 2.jpg ... 43.jpg
-  topFolder:    "images/top/",
-  bottomFolder: "images/bottom/",
-  extension:    ".jpg",        // use ".png" or ".webp" if you prefer
-  topCount:     43,
-  bottomCount:  43,
-  // Want custom file names instead? Fill these arrays and they win:
-  // topFiles:    ["images/top/a.jpg", "images/top/b.jpg", ...],
-  // bottomFiles: ["images/bottom/a.jpg", ...],
+      // ---- Scroll speed (pixels per second) ----
+      speedTop: 25,   // moves LEFT
+      speedBottom: 25,   // moves RIGHT
 
-  // ---- Scroll speed (pixels per second) ----
-  speedTop:    25,   // moves LEFT
-  speedBottom: 25,   // moves RIGHT
+      // ---- Animation timing (milliseconds) ----
+      writeMs: 4500,  // "Elmer ♥ Jeraldine" being written
+      dateFadeMs: 1200,  // date fade-in
+      shineMs: 1800,  // shining effect
+      loopDelayMs: 10000 // wait after everything finishes, then repeat
+    };
 
-  // ---- Animation timing (milliseconds) ----
-  writeMs:    4500,  // "Elmer ♥ Jeraldine" being written
-  dateFadeMs: 1200,  // date fade-in
-  shineMs:    1800,  // shining effect
-  loopDelayMs: 10000 // wait after everything finishes, then repeat
-};
+    /* ================================================================== */
+    const $ = id => document.getElementById(id);
 
-/* ================================================================== */
-const $ = id => document.getElementById(id);
+    /* ---------- Text ---------- */
+    $("nameA").textContent = CONFIG.nameA;
+    $("nameB").textContent = CONFIG.nameB;
+    $("dateText").textContent = CONFIG.date;
+    document.documentElement.style.setProperty("--write-ms", CONFIG.writeMs + "ms");
+    document.documentElement.style.setProperty("--shine-ms", CONFIG.shineMs + "ms");
+    $("date").style.transitionDuration = CONFIG.dateFadeMs + "ms";
 
-/* ---------- Text ---------- */
-$("nameA").textContent    = CONFIG.nameA;
-$("nameB").textContent    = CONFIG.nameB;
-$("dateText").textContent = CONFIG.date;
-document.documentElement.style.setProperty("--write-ms", CONFIG.writeMs + "ms");
-document.documentElement.style.setProperty("--shine-ms", CONFIG.shineMs + "ms");
-$("date").style.transitionDuration = CONFIG.dateFadeMs + "ms";
+    /* ---------- Photo strips ---------- */
+    function fileList(files, folder, count) {
+      if (Array.isArray(files) && files.length) return files;
+      return Array.from({ length: count }, (_, i) => folder + (i + 1) + CONFIG.extension);
+    }
+    const topFiles = fileList(CONFIG.topFiles, CONFIG.topFolder, CONFIG.topCount);
+    const bottomFiles = fileList(CONFIG.bottomFiles, CONFIG.bottomFolder, CONFIG.bottomCount);
 
-/* ---------- Photo strips ---------- */
-function fileList(files, folder, count) {
-  if (Array.isArray(files) && files.length) return files;
-  return Array.from({ length: count }, (_, i) => folder + (i + 1) + CONFIG.extension);
-}
-const topFiles    = fileList(CONFIG.topFiles,    CONFIG.topFolder,    CONFIG.topCount);
-const bottomFiles = fileList(CONFIG.bottomFiles, CONFIG.bottomFolder, CONFIG.bottomCount);
+    function buildTrack(track, files) {
+      // The set is added twice so the loop is seamless.
+      for (let copy = 0; copy < 2; copy++) {
+        files.forEach((src, i) => {
+          const tile = document.createElement("div");
+          tile.className = "tile";
+          const img = new Image();
+          img.alt = "";
+          img.draggable = false;
+          img.decoding = "async";
+          img.onerror = () => {               // missing file -> neat placeholder
+            tile.classList.add("missing");
+            tile.style.background = `linear-gradient(135deg, hsl(${(i * 37) % 360} 35% 62%), hsl(${(i * 37 + 40) % 360} 40% 48%))`;
+            tile.textContent = i + 1;
+            img.remove();
+          };
+          img.src = src;
+          tile.appendChild(img);
+          track.appendChild(tile);
+        });
+      }
+    }
+    buildTrack($("trackTop"), topFiles);
+    buildTrack($("trackBottom"), bottomFiles);
 
-function buildTrack(track, files) {
-  // The set is added twice so the loop is seamless.
-  for (let copy = 0; copy < 2; copy++) {
-    files.forEach((src, i) => {
-      const tile = document.createElement("div");
-      tile.className = "tile";
-      const img = new Image();
-      img.alt = "";
-      img.draggable = false;
-      img.decoding = "async";
-      img.onerror = () => {               // missing file -> neat placeholder
-        tile.classList.add("missing");
-        tile.style.background = `linear-gradient(135deg, hsl(${(i * 37) % 360} 35% 62%), hsl(${(i * 37 + 40) % 360} 40% 48%))`;
-        tile.textContent = i + 1;
-        img.remove();
+    let anims = [];
+    function startScrolling() {
+      anims.forEach(a => a.cancel());
+      anims = [];
+      const run = (track, speed, dir) => {
+        const w = track.getBoundingClientRect().width / 2;   // width of ONE set
+        if (!w) return;
+        const frames = dir === "left"
+          ? [{ transform: "translate3d(0,0,0)" }, { transform: `translate3d(${-w}px,0,0)` }]
+          : [{ transform: `translate3d(${-w}px,0,0)` }, { transform: "translate3d(0,0,0)" }];
+        anims.push(track.animate(frames, { duration: (w / speed) * 1000, iterations: Infinity, easing: "linear" }));
       };
-      img.src = src;
-      tile.appendChild(img);
-      track.appendChild(tile);
+      run($("trackTop"), CONFIG.speedTop, "left");    // top  -> left
+      run($("trackBottom"), CONFIG.speedBottom, "right");   // bottom -> right
+    }
+
+    /* ---------- Center animation loop ---------- */
+    const names = $("names"), date = $("date"), center = $("center"), wrap = $("textwrap");
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+
+    function resetText() {
+      names.classList.remove("write");
+      date.classList.remove("show");
+      center.classList.remove("shine");
+      wrap.style.transition = "none";
+      wrap.classList.remove("out");
+      void wrap.offsetWidth;            // force reflow so animations can restart
+      wrap.style.transition = "";
+    }
+
+    async function textLoop() {
+      while (true) {
+        resetText();
+        await wait(600);
+        names.classList.add("write");                 // 1) Elmer ♥ Jeraldine is written
+        await wait(CONFIG.writeMs);
+        date.classList.add("show");                   // 2) date fades in
+        await wait(CONFIG.dateFadeMs);
+        center.classList.add("shine");                // 3) shining effect
+        await wait(CONFIG.shineMs);
+        await wait(CONFIG.loopDelayMs);               // 4) rest 10 s, then loop
+        wrap.classList.add("out");
+        await wait(900);
+      }
+    }
+
+    /* ---------- Full screen button ---------- */
+    function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      if (isFs()) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (fn) { try { const p = fn.call(el); if (p && p.catch) p.catch(() => { }); } catch (e) { } }
+      }
+    }
+    function updateFsLabel() { $("fsLabel").textContent = isFs() ? "Exit Fullscreen" : "Fullscreen"; }
+    $("fsBtn").addEventListener("click", e => { e.stopPropagation(); toggleFullscreen(); });
+    document.addEventListener("fullscreenchange", updateFsLabel);
+    document.addEventListener("webkitfullscreenchange", updateFsLabel);
+    window.addEventListener("keydown", e => { if (e.key === "f" || e.key === "F") toggleFullscreen(); });
+
+    /* ---------- Start immediately (no start page) ---------- */
+    function begin() { startScrolling(); textLoop(); }
+
+    // Recalculate scroll distance when the screen size changes (e.g. entering full screen)
+    let rz;
+    window.addEventListener("resize", () => {
+      clearTimeout(rz);
+      rz = setTimeout(startScrolling, 250);
     });
-  }
-}
-buildTrack($("trackTop"),    topFiles);
-buildTrack($("trackBottom"), bottomFiles);
 
-let anims = [];
-function startScrolling() {
-  anims.forEach(a => a.cancel());
-  anims = [];
-  const run = (track, speed, dir) => {
-    const w = track.getBoundingClientRect().width / 2;   // width of ONE set
-    if (!w) return;
-    const frames = dir === "left"
-      ? [{ transform: "translate3d(0,0,0)" },        { transform: `translate3d(${-w}px,0,0)` }]
-      : [{ transform: `translate3d(${-w}px,0,0)` },  { transform: "translate3d(0,0,0)" }];
-    anims.push(track.animate(frames, { duration: (w / speed) * 1000, iterations: Infinity, easing: "linear" }));
-  };
-  run($("trackTop"),    CONFIG.speedTop,    "left");    // top  -> left
-  run($("trackBottom"), CONFIG.speedBottom, "right");   // bottom -> right
-}
+    // Hide the mouse cursor when idle
+    let idle;
+    function wake() { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2000); }
+    window.addEventListener("mousemove", wake); wake();
 
-/* ---------- Center animation loop ---------- */
-const names = $("names"), date = $("date"), center = $("center"), wrap = $("textwrap");
-const wait = ms => new Promise(r => setTimeout(r, ms));
-
-function resetText() {
-  names.classList.remove("write");
-  date.classList.remove("show");
-  center.classList.remove("shine");
-  wrap.style.transition = "none";
-  wrap.classList.remove("out");
-  void wrap.offsetWidth;            // force reflow so animations can restart
-  wrap.style.transition = "";
-}
-
-async function textLoop() {
-  while (true) {
-    resetText();
-    await wait(600);
-    names.classList.add("write");                 // 1) Elmer ♥ Jeraldine is written
-    await wait(CONFIG.writeMs);
-    date.classList.add("show");                   // 2) date fades in
-    await wait(CONFIG.dateFadeMs);
-    center.classList.add("shine");                // 3) shining effect
-    await wait(CONFIG.shineMs);
-    await wait(CONFIG.loopDelayMs);               // 4) rest 10 s, then loop
-    wrap.classList.add("out");
-    await wait(900);
-  }
-}
-
-/* ---------- Full screen button ---------- */
-function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-function toggleFullscreen() {
-  const el = document.documentElement;
-  if (isFs()) {
-    (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-  } else {
-    const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
-    if (fn) { try { const p = fn.call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-  }
-}
-function updateFsLabel() { $("fsLabel").textContent = isFs() ? "Exit Fullscreen" : "Fullscreen"; }
-$("fsBtn").addEventListener("click", e => { e.stopPropagation(); toggleFullscreen(); });
-document.addEventListener("fullscreenchange", updateFsLabel);
-document.addEventListener("webkitfullscreenchange", updateFsLabel);
-window.addEventListener("keydown", e => { if (e.key === "f" || e.key === "F") toggleFullscreen(); });
-
-/* ---------- Start immediately (no start page) ---------- */
-function begin() { startScrolling(); textLoop(); }
-
-// Recalculate scroll distance when the screen size changes (e.g. entering full screen)
-let rz;
-window.addEventListener("resize", () => {
-  clearTimeout(rz);
-  rz = setTimeout(startScrolling, 250);
-});
-
-// Hide the mouse cursor when idle
-let idle;
-function wake() { document.body.classList.remove("idle"); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add("idle"), 2000); }
-window.addEventListener("mousemove", wake); wake();
-
-// Go straight to the presentation (wait for the font so the writing looks right)
-(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(begin);
-</script>
+    // Go straight to the presentation (wait for the font so the writing looks right)
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(begin);
+  </script>
 </body>
+
 </html>
