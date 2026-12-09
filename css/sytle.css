@@ -2,3 +2,7 @@ button#nl-badge {
     display: none !important;
     background:red!important;
   }
+
+  body {
+    background-color: red!important;
+  }
