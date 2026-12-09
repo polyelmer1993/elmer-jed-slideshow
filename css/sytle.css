@@ -2,6 +2,9 @@ button#nl-badge, .nl-badge  {
     display: none !important;
     background:red!important;
   }
+  
+  button#nl-badge {
+    display: none!important;}
 
   body {
     /* background-color: red!important; */
