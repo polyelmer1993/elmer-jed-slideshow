@@ -1,0 +1,4 @@
+button#nl-badge,
+  .nl-badge {
+    display: none !important;
+  }
